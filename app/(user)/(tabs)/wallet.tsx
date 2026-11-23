@@ -12,7 +12,7 @@ import { cardShadow, colors, radius } from '@/constants/colors';
 import { useAuth } from '@/context/AuthContext';
 import { ApiError } from '@/lib/api';
 import { fetchMyDocuments } from '@/lib/certification';
-import { openDocument } from '@/lib/documents';
+import { openVerifiedDocument } from '@/lib/documents';
 import type { CertificationRequest } from '@/lib/types';
 import { useLoad } from '@/lib/use-load';
 
@@ -43,7 +43,7 @@ export default function DocumentsScreen() {
   async function download(request: CertificationRequest) {
     setDownloadError('');
     try {
-      await openDocument(request.documentId, request.originalFileName);
+      await openVerifiedDocument(request.documentId);
     } catch (e) {
       setDownloadError(e instanceof ApiError ? e.message : 'Could not download the document.');
     }
@@ -123,7 +123,7 @@ export default function DocumentsScreen() {
                 <View style={styles.actions}>
                   {current?.status === 'ACTIVE' ? (
                     <View style={{ flex: 1 }}>
-                      <Button title="Download" variant="secondary" icon="download-outline" onPress={() => download(currentRequest)} />
+                      <Button title="Verified PDF" variant="secondary" icon="download-outline" onPress={() => download(currentRequest)} />
                     </View>
                   ) : null}
                   <View style={{ flex: 1 }}>

@@ -52,6 +52,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/verify/*").permitAll()
                         .requestMatchers("/api/auth/me").authenticated()
                         .requestMatchers("/api/test-email").hasRole("ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

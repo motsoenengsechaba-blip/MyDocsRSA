@@ -30,12 +30,24 @@ function mimeFor(fileName?: string | null) {
  * will not work) and opens it: a new browser tab on web, the phone's "open with" sheet on mobile.
  */
 export async function openDocument(documentId: number, fileName?: string | null) {
+  return openFile(documentUrl(documentId), documentId, fileName);
+}
+
+export async function openVerifiedDocument(documentId: number) {
+  return openFile(
+    `${API_BASE_URL}/api/documents/${documentId}/verified-copy`,
+    documentId,
+    `MyDocsRSA-verified-${documentId}.pdf`,
+  );
+}
+
+async function openFile(url: string, documentId: number, fileName?: string | null) {
   const token = await getToken();
   if (!token) throw new ApiError('You are signed out. Sign in again.', 401);
   const headers = { Authorization: `Bearer ${token}` };
 
   if (Platform.OS === 'web') {
-    const response = await fetch(documentUrl(documentId), { headers });
+    const response = await fetch(url, { headers });
     if (!response.ok) throw new ApiError('Could not download the document.', response.status);
     const blob = await response.blob();
     window.open(URL.createObjectURL(blob), '_blank');
@@ -46,7 +58,7 @@ export async function openDocument(documentId: number, fileName?: string | null)
   const target = new FsFile(Paths.cache, `doc-${documentId}-${safeName}`);
 
   try {
-    const downloaded = await FsFile.downloadFileAsync(documentUrl(documentId), target, {
+    const downloaded = await FsFile.downloadFileAsync(url, target, {
       headers,
       idempotent: true,
     });
